@@ -30,6 +30,8 @@ The lab includes a block editor.
 2. Open <http://localhost:5180>.
 3. Build your dialplan and choose **Deploy to lab**.
 4. Dial your extension. Lab phones start in the context named `lab`.
+5. Watch: each block lights up as the call runs through it, with the steps and key presses
+   listed beside your blocks.
 
 Deploying replaces `phone-lab/dialplan/extensions.conf`. If that file was written by hand,
 it is first copied to `extensions.conf.bak`. To get the starter dialplan back, run

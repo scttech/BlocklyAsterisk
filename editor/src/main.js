@@ -2,13 +2,15 @@ import * as Blockly from 'blockly/core';
 import * as en from 'blockly/msg/en';
 import { defineBlocks } from './blocks.js';
 import { example } from './example.js';
-import { generate } from './generator.js';
+import { generate, generateWithMap } from './generator.js';
 import { followRenames } from './rename.js';
 import { toolbox } from './toolbox.js';
+import { createTracer } from './trace.js';
 import { validate } from './validate.js';
 import './style.css';
 
 const STORAGE_KEY = 'blockly-asterisk-workspace';
+const DEPLOYED_KEY = 'blockly-asterisk-deployed';
 const $ = (id) => document.getElementById(id);
 
 Blockly.setLocale(en);
@@ -126,6 +128,26 @@ $('save-dialplan').onclick = async () => {
   }
 };
 
+// What was last deployed, so calls are matched to the blocks that are running,
+// even after more editing.
+let deployed = null;
+try {
+  deployed = JSON.parse(localStorage.getItem(DEPLOYED_KEY));
+} catch {
+  // Nothing remembered; match against the blocks as they are.
+}
+
+const tracer = createTracer({
+  workspace,
+  panel: $('trace'),
+  note: $('trace-note'),
+  list: $('calls'),
+  current: () => {
+    const now = generateWithMap(workspace);
+    return { steps: (deployed ?? now).steps, changed: Boolean(deployed) && deployed.dialplan !== now.dialplan };
+  },
+});
+
 // Deploy needs the lab's editor service; without it the button stays off.
 function deployStatus(message, isError = false) {
   $('deploy-status').textContent = message;
@@ -151,11 +173,19 @@ $('deploy').onclick = async () => {
   $('deploy').disabled = true;
   deployStatus('Deploying…');
   try {
+    const sending = generateWithMap(workspace);
     const response = await fetch('api/deploy', {
-      method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: generate(workspace),
+      method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: sending.dialplan,
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error);
+    deployed = sending;
+    tracer.clear();
+    try {
+      localStorage.setItem(DEPLOYED_KEY, JSON.stringify(deployed));
+    } catch {
+      // Tracing still works until the page is reloaded.
+    }
     const kept = result.backedUp ? ' Your earlier file is kept as extensions.conf.bak.' : '';
     if (result.warnings.length) deployStatus(`${result.warnings.join('\n')}${kept}`, true);
     else deployStatus(`Deployed at ${new Date().toLocaleTimeString()}. Ready to call.${kept}`);
@@ -168,4 +198,5 @@ $('deploy').onclick = async () => {
 
 start();
 checkLab();
+new EventSource('api/trace').onmessage = (message) => tracer.handle(JSON.parse(message.data));
 setInterval(checkLab, 5000);

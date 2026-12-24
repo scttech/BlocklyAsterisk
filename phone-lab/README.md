@@ -50,6 +50,7 @@ The second phone is `6002` with password `learn-6002`.
 ## Change the dialplan
 
 The easy way is the [block editor](http://localhost:5180): build, choose **Deploy to lab**, and call.
+The blocks light up as your call runs through them.
 
 To edit by hand instead, change [dialplan/extensions.conf](dialplan/extensions.conf), then apply it:
 

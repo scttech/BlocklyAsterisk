@@ -30,12 +30,18 @@
       </div>
       <p id="deploy-status" role="status"></p>
       <ul id="problems" aria-label="Problems"></ul>
+      <section id="trace" hidden>
+        <h2>Live call</h2>
+        <p id="trace-note" role="status"></p>
+        <ol id="calls"></ol>
+      </section>
       <pre id="dialplan"></pre>
       <details>
         <summary>How to call it</summary>
         <ol>
           <li>Choose <strong>Deploy to lab</strong>.</li>
           <li>Dial your extension from a lab phone. Phones start in the context <code>lab</code>.</li>
+          <li>Watch the blocks light up as the call runs through them.</li>
         </ol>
         <p>If Deploy is greyed out, start the lab: run
           <code>docker compose up -d --build</code> in <code>phone-lab</code>.</p>

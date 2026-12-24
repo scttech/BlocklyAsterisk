@@ -50,7 +50,7 @@ password = $password
 CONF
 done
 
-# Lets the editor reload the dialplan. Port 5038 is not published, so only the
+# Lets the editor reload the dialplan and follow calls. Port 5038 is not published, so only the
 # lab's own containers can reach it.
 cat > /etc/asterisk/manager.conf <<CONF
 [general]
@@ -60,7 +60,7 @@ bindaddr = 0.0.0.0
 
 [editor]
 secret = $AMI_SECRET
-read =
+read = call,dialplan,dtmf
 write = command
 CONF
 

@@ -5,7 +5,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { countSteps, createEditorServer } from '../server/server.js';
+import { callEvent, countSteps, createEditorServer } from '../server/server.js';
 
 const DIALPLAN = '; Made with Blockly Asterisk.\n[lab]\nexten => 100,1,Answer()\n same => n,Hangup()\n';
 let loaded = 2; // Steps the pretend Asterisk says it loaded.
@@ -75,4 +75,14 @@ test('refuses other websites and other text', async () => {
   assert.equal(await from({ 'Content-Type': 'application/x-www-form-urlencoded' }), 415);
   assert.equal((await call('/api/deploy', { body: '[lab]\n' })).status, 400);
   assert.equal((await call('/..%2f..%2fpackage.json')).status, 404);
+});
+
+test('picks out the steps, key presses and hang-ups of calls', () => {
+  const message = (...lines) => lines.join('\r\n');
+  assert.deepEqual(callEvent(message('Event: Newexten', 'Channel: PJSIP/6001-0000000a', 'Uniqueid: 1.2',
+    'Context: lab', 'Extension: 600', 'Priority: 2', 'Application: Playback')),
+  { type: 'step', call: '1.2', phone: '6001', context: 'lab', extension: '600', priority: 2, app: 'Playback' });
+  assert.equal(callEvent(message('Event: DTMFEnd', 'Direction: Received', 'Digit: 1')).key, '1');
+  assert.equal(callEvent(message('Event: DTMFEnd', 'Direction: Sent', 'Digit: 1')), null);
+  assert.equal(callEvent(message('Event: VarSet', 'Variable: x')), null);
 });

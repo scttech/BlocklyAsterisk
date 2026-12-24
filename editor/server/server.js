@@ -56,6 +56,49 @@ export function runCommands({ host, port, user, secret }, commands) {
   });
 }
 
+// An AMI message ("Name: value" lines) as an object.
+const fields = (message) => Object.fromEntries(message.split('\r\n').map((line) => {
+  const colon = line.indexOf(':');
+  return [line.slice(0, colon), line.slice(colon + 1).trim()];
+}));
+
+// The parts of Asterisk's events that the editor shows, or null to ignore one.
+export function callEvent(message) {
+  const e = fields(message);
+  const call = e.Uniqueid;
+  const phone = e.Channel?.match(/^PJSIP\/(.+)-[0-9a-f]+$/)?.[1];
+  if (e.Event === 'Newexten') {
+    return { type: 'step', call, phone, context: e.Context, extension: e.Extension,
+      priority: Number(e.Priority), app: e.Application };
+  }
+  if (e.Event === 'DTMFEnd' && e.Direction === 'Received') return { type: 'key', call, phone, key: e.Digit };
+  if (e.Event === 'Hangup') return { type: 'hangup', call, phone };
+  return null;
+}
+
+// Stay logged in and report call events until "close" is called.
+export function watchCalls({ host, port, user, secret }, onEvent, onClose) {
+  const socket = connect(port, host);
+  let buffer = '';
+  socket.on('error', () => {});
+  socket.on('close', onClose);
+  socket.once('data', () => {
+    socket.on('data', (data) => {
+      buffer += data;
+      let end;
+      while ((end = buffer.indexOf('\r\n\r\n')) >= 0) {
+        const message = buffer.slice(0, end);
+        buffer = buffer.slice(end + 4);
+        if (message.startsWith('Response: Error')) return socket.destroy();
+        const event = message.startsWith('Response:') ? { type: 'ready' } : callEvent(message);
+        if (event) onEvent(event);
+      }
+    });
+    socket.write(`Action: Login\r\nUsername: ${user}\r\nSecret: ${secret}\r\nEvents: on\r\n\r\n`);
+  });
+  return { close: () => socket.destroy() };
+}
+
 // How many steps each context should have once loaded.
 export function countSteps(dialplan) {
   const contexts = new Map();
@@ -122,6 +165,17 @@ export function createEditorServer({ webDir, dialplanDir, ami }) {
       } catch (error) {
         return json(response, 200, { ready: false, error: error.message });
       }
+    }
+
+    // Server-sent events: the browser reconnects by itself if Asterisk restarts.
+    if (path === '/api/trace' && request.method === 'GET') {
+      response.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
+      response.write('retry: 3000\n\n');
+      const watcher = watchCalls(ami,
+        (event) => response.write(`data: ${JSON.stringify(event)}\n\n`),
+        () => response.end());
+      response.on('close', () => watcher.close());
+      return;
     }
 
     if (path === '/api/deploy' && request.method === 'POST') {

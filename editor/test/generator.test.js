@@ -4,7 +4,7 @@ import * as Blockly from 'blockly/core';
 import * as en from 'blockly/msg/en';
 import { defineBlocks } from '../src/blocks.js';
 import { example } from '../src/example.js';
-import { generate } from '../src/generator.js';
+import { generate, generateWithMap } from '../src/generator.js';
 import { followRenames } from '../src/rename.js';
 import { validate } from '../src/validate.js';
 
@@ -90,4 +90,18 @@ test('renaming a context or extension updates the blocks that go to it', () => {
   assert.match(dialplan, /Goto\(main-menu,s,1\)/);
   assert.match(dialplan, /Goto\(lab,700,1\)/);
   assert.deepEqual(validate(workspace), []);
+});
+
+test('maps each step Asterisk reports to the block that made it', () => {
+  const workspace = workspaceWith(example);
+  const { steps } = generateWithMap(workspace);
+  const blockOf = (key) => workspace.getBlockById(steps[key].id).type;
+  assert.equal(blockOf('lab,600,2'), 'playback');
+  assert.equal(blockOf('lab,600,3'), 'echo');
+  assert.equal(blockOf('menu,i,2'), 'goto');
+  assert.equal(steps['menu,s,1'].app, 'Background');
+
+  // A disabled block takes no step, so the ones after it move up.
+  workspace.getBlocksByType('answer')[0].setDisabledReason(true, 'test');
+  assert.equal(generateWithMap(workspace).steps['lab,600,1'].app, 'Playback');
 });

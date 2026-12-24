@@ -74,7 +74,8 @@ async function phone(number) {
   };
 
   const sdp = () => ['v=0', `o=- 1 1 IN IP4 ${LAB}`, 's=-', `c=IN IP4 ${LAB}`, 't=0 0',
-    `m=audio ${rtp.address().port} RTP/AVP 0`, 'a=rtpmap:0 PCMU/8000', ''].join('\r\n');
+    `m=audio ${rtp.address().port} RTP/AVP 0 101`, 'a=rtpmap:0 PCMU/8000',
+    'a=rtpmap:101 telephone-event/8000', ''].join('\r\n');
 
   // Send a request, answering the password challenge if there is one.
   async function request(method, uri, { to = `<${uri}>`, body = '', extra = [] } = {}) {
@@ -125,7 +126,25 @@ async function phone(number) {
     }
   }
 
+  // Press a key, sent as telephone events (RFC 4733) like a real phone.
+  async function press(key) {
+    const packet = Buffer.alloc(16);
+    packet.writeUInt32BE(0x12345678, 8);
+    packet[12] = '0123456789*#'.indexOf(key);
+    for (let i = 0; i < 8; i++) {
+      packet[0] = 0x80;
+      packet[1] = i === 0 ? 0xe5 : 0x65; // Payload type 101, marked on the first packet.
+      packet.writeUInt16BE(1000 + i, 2);
+      packet.writeUInt32BE(800000, 4);
+      packet[13] = i >= 5 ? 0x8a : 0x0a; // The last three say the key was released.
+      packet.writeUInt16BE(Math.min(i + 1, 6) * 160, 14);
+      rtp.send(packet, audioTarget.port, audioTarget.address);
+      await sleep(20);
+    }
+  }
+
   return {
+    press,
     number, request, reply, next, sdp, useSdp, talk, send, me,
     get audioReceived() { return audioReceived; },
     resetAudio: () => { audioReceived = 0; },
@@ -140,10 +159,24 @@ async function phone(number) {
 const invite = (from, target) => from.request('INVITE', `sip:${target}@${LAB}`,
   { body: from.sdp(), extra: ['Content-Type: application/sdp'] });
 
-const hangUp = (from, target, call) => from.send(`BYE sip:${target}@${LAB}:5060 SIP/2.0`, [
-  `Via: SIP/2.0/UDP ${from.me};branch=z9hG4bK${id()};rport`, 'Max-Forwards: 70',
-  `From: <sip:${from.number}@${LAB}>;tag=${call.fromTag}`, `To: ${call.res.h('to')}`,
-  `Call-ID: ${call.callId}`, `CSeq: ${call.cseq + 1} BYE`]);
+// Hang up, and wait until Asterisk confirms it.
+async function hangUp(from, target, call) {
+  from.send(`BYE sip:${target}@${LAB}:5060 SIP/2.0`, [
+    `Via: SIP/2.0/UDP ${from.me};branch=z9hG4bK${id()};rport`, 'Max-Forwards: 70',
+    `From: <sip:${from.number}@${LAB}>;tag=${call.fromTag}`, `To: ${call.res.h('to')}`,
+    `Call-ID: ${call.callId}`, `CSeq: ${call.cseq + 1} BYE`]);
+  const res = await from.next((m) => m.status >= 200 && m.h('call-id') === call.callId &&
+    m.h('cseq').endsWith('BYE'), 'confirmation of hang-up');
+  // 481 means Asterisk had already ended the call itself.
+  if (res.status !== 200 && res.status !== 481) throw new Error(`hang-up failed: ${res.start}`);
+}
+
+// Wait for Asterisk to hang up one particular call. Matching on the call matters:
+// a phone may still hold a hang-up from an earlier one.
+async function hungUp(phone, callId, what = 'hang-up') {
+  const bye = await phone.next((m) => m.method === 'BYE' && m.h('call-id') === callId, what);
+  phone.reply(bye, '200 OK');
+}
 
 async function testExtension(from, target) {
   const call = await invite(from, target);
@@ -151,9 +184,25 @@ async function testExtension(from, target) {
   from.useSdp(call.res);
   from.resetAudio();
   await from.talk(3000);
-  hangUp(from, target, call);
+  await hangUp(from, target, call);
   if (from.audioReceived < 50) throw new Error(`${target}: only ${from.audioReceived} audio packets came back`);
   console.log(`ok  ${from.number} called ${target} and received ${from.audioReceived} audio packets`);
+}
+
+// Pressing 1 in the menu goes to "hello world", which hangs up. That happens well
+// before the menu would give up on its own.
+async function testMenuKey(from) {
+  const call = await invite(from, '602');
+  if (call.res.status !== 200) throw new Error(`call to 602 failed: ${call.res.start}`);
+  from.useSdp(call.res);
+  const answered = Date.now();
+  await from.talk(1000);
+  await from.press('1');
+  const talking = from.talk(3000);
+  await hungUp(from, call.callId, 'hang-up after pressing 1');
+  await talking;
+  if (Date.now() - answered > 6000) throw new Error('602: pressing 1 did not choose "hello world"');
+  console.log(`ok  ${from.number} pressed 1 in the menu and reached "hello world"`);
 }
 
 async function testPhoneToPhone(a, b) {
@@ -167,9 +216,8 @@ async function testPhoneToPhone(a, b) {
   a.resetAudio();
   b.resetAudio();
   await Promise.all([a.talk(3000), b.talk(3000)]);
-  hangUp(a, b.number, call);
-  const bye = await b.next((m) => m.method === 'BYE', 'hang-up');
-  b.reply(bye, '200 OK');
+  await hangUp(a, b.number, call);
+  await hungUp(b, ringing.h('call-id'));
   if (a.audioReceived < 50 || b.audioReceived < 50) {
     throw new Error(`one-way or no audio: ${a.number} got ${a.audioReceived}, ${b.number} got ${b.audioReceived}`);
   }
@@ -181,6 +229,7 @@ try {
   for (const p of phones) await p.register();
   console.log('ok  both phones registered');
   for (const target of ['600', '601', '602']) await testExtension(phones[0], target);
+  await testMenuKey(phones[0]);
   await testPhoneToPhone(phones[0], phones[1]);
   await testPhoneToPhone(phones[1], phones[0]);
 } catch (error) {

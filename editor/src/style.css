@@ -19,6 +19,12 @@ aside { width: min(400px, 40vw); display: flex; flex-direction: column; min-heig
 #deploy-status:empty { display: none; }
 #deploy-status.error { color: #a4161a; }
 button:disabled { opacity: 0.5; cursor: default; }
+#trace { padding: 0 12px 8px; max-height: 30%; overflow: auto; flex-shrink: 0; font-size: 0.85rem; }
+#trace p { margin: 4px 0; color: #a4161a; }
+#trace p:empty { display: none; }
+#calls { list-style: none; margin: 4px 0 0; padding: 0; }
+.running > .blocklyPath { stroke: #ffe100; stroke-width: 6px; filter: drop-shadow(0 0 6px #ff9d00); }
+.visited > .blocklyPath { stroke: #ff9d00; stroke-width: 2.5px; }
 #problems { list-style: none; margin: 0; padding: 0 12px; max-height: 30%; overflow: auto; flex-shrink: 0; }
 #problems button { width: 100%; text-align: left; margin-bottom: 4px; background: #fff6e0; border-color: #f0b429; }
 pre { flex: 1; margin: 0; padding: 12px; overflow: auto; background: #0d1b3e; color: #e8eefc;
