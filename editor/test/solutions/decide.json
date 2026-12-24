@@ -1,0 +1,118 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "context",
+        "x": 40,
+        "y": 40,
+        "fields": {
+          "NAME": "lab",
+          "DESCRIPTION": "lab"
+        },
+        "inputs": {
+          "EXTENSIONS": {
+            "block": {
+              "type": "extension",
+              "fields": {
+                "NUMBER": "400",
+                "DESCRIPTION": "Extension 400"
+              },
+              "inputs": {
+                "COMMANDS": {
+                  "block": {
+                    "type": "answer",
+                    "next": {
+                      "block": {
+                        "type": "read",
+                        "fields": {
+                          "MAX": 1,
+                          "FILE": "vm-enter-num-to-call",
+                          "VARIABLE": "choice",
+                          "SECONDS": 5
+                        },
+                        "next": {
+                          "block": {
+                            "type": "gotoif",
+                            "fields": {
+                              "CONDITION": "\"${choice}\" = \"7\"",
+                              "CONTEXT": "secret",
+                              "EXTENSION": "s",
+                              "PRIORITY": "1"
+                            },
+                            "next": {
+                              "block": {
+                                "type": "playback",
+                                "inputs": {
+                                  "FILES": {
+                                    "block": {
+                                      "type": "sound",
+                                      "fields": {
+                                        "FILE": "please-try-again"
+                                      }
+                                    }
+                                  }
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "hangup"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "context",
+        "x": 520,
+        "y": 40,
+        "fields": {
+          "NAME": "secret",
+          "DESCRIPTION": "secret"
+        },
+        "inputs": {
+          "EXTENSIONS": {
+            "block": {
+              "type": "extension",
+              "fields": {
+                "NUMBER": "s",
+                "DESCRIPTION": "Extension s"
+              },
+              "inputs": {
+                "COMMANDS": {
+                  "block": {
+                    "type": "playback",
+                    "inputs": {
+                      "FILES": {
+                        "block": {
+                          "type": "sound",
+                          "fields": {
+                            "FILE": "hello-world"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "hangup"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

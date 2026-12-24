@@ -6,14 +6,14 @@ const WIKI = 'https://docs.asterisk.org/';
 // Sounds that come with the lab (the asterisk-sounds-en package).
 const SOUNDS = [
   ['Hello world', 'hello-world'],
-  ['Echo test instructions', 'demo-echotest'],
+  ['Echo test instructions (22 seconds)', 'demo-echotest'],
   ['Echo test finished', 'demo-echodone'],
   ['Enter the number you wish to call', 'vm-enter-num-to-call'],
   ['That is not a valid extension', 'pbx-invalid'],
   ['You entered', 'you-entered'],
   ['One moment please', 'one-moment-please'],
   ['Please try again', 'please-try-again'],
-  ['Congratulations', 'demo-congrats'],
+  ['Demo welcome speech (30 seconds)', 'demo-congrats'],
   ['Thank you', 'demo-thanks'],
   ['Goodbye', 'vm-goodbye'],
   ['Beep', 'beep'],

@@ -1,0 +1,42 @@
+# Publishes the editor as a demo on GitHub Pages. It has no phone lab behind it.
+name: Live demo
+
+on:
+  push:
+    branches: [master]
+    paths: ['editor/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: editor
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: editor/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:demo
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: editor/dist
+      - id: deployment
+        uses: actions/deploy-pages@v5

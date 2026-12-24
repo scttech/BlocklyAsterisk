@@ -54,6 +54,7 @@ export function createLessonPanel({ onSelect, onStartOver }) {
 
   function select(id) {
     lesson = lessons.find((l) => l.id === id) ?? null;
+    $('lesson-instructions').open = true;
     render();
     onSelect(lesson?.id ?? null);
   }

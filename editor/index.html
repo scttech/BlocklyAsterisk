@@ -20,14 +20,22 @@
       <input id="file" type="file" accept=".json" hidden>
     </nav>
   </header>
+  <p id="demo-banner" class="demo-only" hidden>
+    <strong>Demo:</strong> build with blocks and see the Asterisk dialplan they make. To call what you build,
+    <a href="https://github.com/scttech/BlocklyAsterisk#readme">run the free phone lab</a> on your computer.
+  </p>
   <main>
     <div id="blockly"></div>
     <aside>
       <section id="lesson" hidden>
         <h2 id="lesson-title"></h2>
-        <p id="lesson-intro"></p>
-        <ol id="lesson-steps"></ol>
-        <details><summary>Hint</summary><p id="lesson-hint"></p></details>
+        <details id="lesson-instructions" open>
+          <summary>Instructions</summary>
+          <p id="lesson-intro"></p>
+          <ol id="lesson-steps"></ol>
+          <details><summary>Hint</summary><p id="lesson-hint"></p></details>
+        </details>
+        <p class="demo-only" hidden>Goals tick off from real phone calls, so they need the phone lab.</p>
         <ul id="lesson-goals" aria-label="Goals" aria-live="polite"></ul>
         <p id="lesson-done" role="status"></p>
         <button id="next-lesson" class="primary" hidden>Next lesson</button>
@@ -37,7 +45,7 @@
         <h2>extensions.conf</h2>
         <button id="copy">Copy</button>
         <button id="save-dialplan">Save file</button>
-        <button id="deploy" class="primary" disabled>Deploy to lab</button>
+        <button id="deploy" class="primary lab-only" disabled>Deploy to lab</button>
       </div>
       <p id="deploy-status" role="status"></p>
       <ul id="problems" aria-label="Problems"></ul>
@@ -47,7 +55,7 @@
         <ol id="calls"></ol>
       </section>
       <pre id="dialplan"></pre>
-      <details>
+      <details class="lab-only">
         <summary>How to call it</summary>
         <ol>
           <li>Choose <strong>Deploy to lab</strong>.</li>

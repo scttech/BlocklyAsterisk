@@ -64,3 +64,29 @@ test('pressing a key while the menu plays skips the wait, so that goal stays ope
   assert.deepEqual(goalsMet('menu', early), [1]);
   assert.deepEqual(goalsMet('menu', menu('1').slice(0, 4)), [0]);
 });
+
+test('each lesson starts from blocks without problems', () => {
+  for (const lesson of lessons) {
+    const workspace = new Blockly.Workspace();
+    Blockly.serialization.workspaces.load(lesson.starter, workspace);
+    assert.deepEqual(validate(workspace), [], lesson.id);
+  }
+});
+
+const mistake = ['lab,300,Answer', 'lab,300,Goto', 'my-menu,s,BackGround', 'my-menu,i,Playback', 'my-menu,i,Goto',
+  'my-menu,s,BackGround'];
+const silence = ['lab,300,Answer', 'lab,300,Goto', 'my-menu,s,BackGround', 'my-menu,s,WaitExten', 'my-menu,t,Playback'];
+
+test('lesson 3 looks for the wrong-key and no-key paths', () => {
+  assert.deepEqual(goalsMet('mistakes', mistake), [0, 1]);
+  assert.deepEqual(goalsMet('mistakes', mistake.slice(0, 4)), [0]); // Message, but no second try.
+  assert.deepEqual(goalsMet('mistakes', silence), [2]);
+});
+
+const asked = ['lab,400,Answer', 'lab,400,Read', 'lab,400,GotoIf'];
+
+test('lesson 4 tells the two outcomes apart', () => {
+  assert.deepEqual(goalsMet('decide', [...asked, 'secret,s,Playback']), [0, 1]);
+  assert.deepEqual(goalsMet('decide', [...asked, 'lab,400,Playback']), [0, 2]);
+  assert.deepEqual(goalsMet('decide', asked.slice(0, 2)), [0]);
+});

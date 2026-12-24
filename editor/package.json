@@ -10,7 +10,9 @@
     "prebuild": "node scripts/copy-media.js",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --import ./test/setup.js --test test/*.test.js"
+    "test": "node --import ./test/setup.js --test test/*.test.js",
+    "prebuild:demo": "node scripts/copy-media.js",
+    "build:demo": "vite build --mode demo"
   },
   "dependencies": {
     "blockly": "^13.5.1"

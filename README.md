@@ -4,6 +4,9 @@
 
 # Blockly Asterisk
 
+**[Live demo](https://scttech.github.io/BlocklyAsterisk/)**: try the block editor in your browser. The demo builds
+dialplans but can't place calls; for that, run the [phone lab](#build-a-dialplan-with-blocks).
+
 ## Why?
 
 Dialplans can be confusing and complex.  The idea was to allow them to be created with a tool like Blockly which helps make dialplan creation more accessible.
@@ -46,6 +49,8 @@ instructions and ticks off its goals when your real calls do what was asked.
 
 1. Answer and say hello
 2. Build a phone menu
+3. Handle wrong keys and silence
+4. Ask for a digit and decide what happens
 
 Lessons keep their blocks apart from your own. Deploying a lesson replaces what the lab is
 running, so deploy your own blocks again when you go back to them.

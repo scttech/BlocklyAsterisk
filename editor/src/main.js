@@ -246,10 +246,17 @@ function start() {
 }
 
 start();
-checkLab();
-new EventSource('api/trace').onmessage = (message) => {
-  const event = JSON.parse(message.data);
-  tracer.handle(event);
-  panel.handle(event);
-};
-setInterval(checkLab, 5000);
+
+// The hosted demo ("npm run build:demo") has no phone lab to talk to.
+if (import.meta.env.MODE === 'demo') {
+  for (const element of document.querySelectorAll('.demo-only')) element.hidden = false;
+  for (const element of document.querySelectorAll('.lab-only')) element.hidden = true;
+} else {
+  checkLab();
+  setInterval(checkLab, 5000);
+  new EventSource('api/trace').onmessage = (message) => {
+    const event = JSON.parse(message.data);
+    tracer.handle(event);
+    panel.handle(event);
+  };
+}

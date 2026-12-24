@@ -10,6 +10,7 @@ button { font: inherit; font-size: 0.85rem; padding: 5px 10px; border: 1px solid
   border-radius: 6px; background: #fff; color: inherit; cursor: pointer; }
 button:hover { background: #eef2fb; }
 button.primary { background: #1668d6; border-color: #1668d6; color: #fff; }
+#demo-banner { margin: 0; padding: 6px 12px; font-size: 0.85rem; background: #fff6e0; border-bottom: 1px solid #f0b429; }
 main { flex: 1; display: flex; min-height: 0; }
 #blockly { flex: 1; min-width: 0; }
 aside { width: min(400px, 40vw); display: flex; flex-direction: column; min-height: 0;
@@ -32,6 +33,7 @@ select { font: inherit; font-size: 0.85rem; padding: 4px; border: 1px solid #b7c
 #lesson p { margin: 6px 0; }
 #lesson-steps { margin: 6px 0; padding-left: 20px; }
 #lesson details { padding: 0; }
+#lesson summary { cursor: pointer; margin: 6px 0; }
 #lesson-goals { list-style: none; margin: 8px 0; padding: 0; font-weight: 600; }
 #lesson-goals .met { color: #1b7f3a; }
 #lesson-done:empty { display: none; }
