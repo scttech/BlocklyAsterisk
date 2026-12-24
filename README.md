@@ -39,6 +39,17 @@ it is first copied to `extensions.conf.bak`. To get the starter dialplan back, r
 
 Your work is kept in the browser. **Save project** writes a copy you can share or reopen.
 
+## Lessons
+
+New to dialplans? Pick a lesson from the list at the top of the editor. Each one gives short
+instructions and ticks off its goals when your real calls do what was asked.
+
+1. Answer and say hello
+2. Build a phone menu
+
+Lessons keep their blocks apart from your own. Deploying a lesson replaces what the lab is
+running, so deploy your own blocks again when you go back to them.
+
 ## Work on the editor
 
 You need [Node.js](https://nodejs.org/) 22.15 or later. With the lab running:

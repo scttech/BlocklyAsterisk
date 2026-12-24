@@ -1,0 +1,161 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "context",
+        "x": 40,
+        "y": 40,
+        "fields": {
+          "NAME": "lab",
+          "DESCRIPTION": "lab"
+        },
+        "inputs": {
+          "EXTENSIONS": {
+            "block": {
+              "type": "extension",
+              "fields": {
+                "NUMBER": "200",
+                "DESCRIPTION": "Extension 200"
+              },
+              "inputs": {
+                "COMMANDS": {
+                  "block": {
+                    "type": "answer",
+                    "next": {
+                      "block": {
+                        "type": "goto",
+                        "fields": {
+                          "CONTEXT": "my-menu",
+                          "EXTENSION": "s",
+                          "PRIORITY": "1"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "context",
+        "x": 520,
+        "y": 40,
+        "fields": {
+          "NAME": "my-menu",
+          "DESCRIPTION": "my-menu"
+        },
+        "inputs": {
+          "EXTENSIONS": {
+            "block": {
+              "type": "extension",
+              "fields": {
+                "NUMBER": "s",
+                "DESCRIPTION": "Extension s"
+              },
+              "inputs": {
+                "COMMANDS": {
+                  "block": {
+                    "type": "background",
+                    "inputs": {
+                      "FILES": {
+                        "block": {
+                          "type": "sound",
+                          "fields": {
+                            "FILE": "vm-enter-num-to-call"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "waitexten",
+                        "fields": {
+                          "SECONDS": 5
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "extension",
+                  "fields": {
+                    "NUMBER": "1",
+                    "DESCRIPTION": "Extension 1"
+                  },
+                  "inputs": {
+                    "COMMANDS": {
+                      "block": {
+                        "type": "answer",
+                        "next": {
+                          "block": {
+                            "type": "playback",
+                            "inputs": {
+                              "FILES": {
+                                "block": {
+                                  "type": "sound",
+                                  "fields": {
+                                    "FILE": "hello-world"
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "hangup"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "extension",
+                      "fields": {
+                        "NUMBER": "2",
+                        "DESCRIPTION": "Extension 2"
+                      },
+                      "inputs": {
+                        "COMMANDS": {
+                          "block": {
+                            "type": "answer",
+                            "next": {
+                              "block": {
+                                "type": "playback",
+                                "inputs": {
+                                  "FILES": {
+                                    "block": {
+                                      "type": "sound",
+                                      "fields": {
+                                        "FILE": "demo-thanks"
+                                      }
+                                    }
+                                  }
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "hangup"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

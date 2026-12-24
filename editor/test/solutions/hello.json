@@ -1,0 +1,54 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "context",
+        "x": 40,
+        "y": 40,
+        "fields": {
+          "NAME": "lab",
+          "DESCRIPTION": "lab"
+        },
+        "inputs": {
+          "EXTENSIONS": {
+            "block": {
+              "type": "extension",
+              "fields": {
+                "NUMBER": "100",
+                "DESCRIPTION": "Extension 100"
+              },
+              "inputs": {
+                "COMMANDS": {
+                  "block": {
+                    "type": "answer",
+                    "next": {
+                      "block": {
+                        "type": "playback",
+                        "inputs": {
+                          "FILES": {
+                            "block": {
+                              "type": "sound",
+                              "fields": {
+                                "FILE": "hello-world"
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "hangup"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

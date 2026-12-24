@@ -10,6 +10,7 @@
   <header>
     <img src="./logo.png" alt="" width="40" height="40">
     <h1>Blockly Asterisk</h1>
+    <select id="mode" aria-label="Lesson"></select>
     <span id="status" role="status"></span>
     <nav>
       <button id="new">New</button>
@@ -22,6 +23,16 @@
   <main>
     <div id="blockly"></div>
     <aside>
+      <section id="lesson" hidden>
+        <h2 id="lesson-title"></h2>
+        <p id="lesson-intro"></p>
+        <ol id="lesson-steps"></ol>
+        <details><summary>Hint</summary><p id="lesson-hint"></p></details>
+        <ul id="lesson-goals" aria-label="Goals" aria-live="polite"></ul>
+        <p id="lesson-done" role="status"></p>
+        <button id="next-lesson" class="primary" hidden>Next lesson</button>
+        <button id="start-over">Start over</button>
+      </section>
       <div class="actions">
         <h2>extensions.conf</h2>
         <button id="copy">Copy</button>

@@ -3,6 +3,8 @@ import * as en from 'blockly/msg/en';
 import { defineBlocks } from './blocks.js';
 import { example } from './example.js';
 import { generate, generateWithMap } from './generator.js';
+import { createLessonPanel } from './lesson-panel.js';
+import { lessons } from './lessons.js';
 import { followRenames } from './rename.js';
 import { toolbox } from './toolbox.js';
 import { createTracer } from './trace.js';
@@ -27,6 +29,19 @@ const workspace = Blockly.inject('blockly', {
 
 const load = (state) => Blockly.serialization.workspaces.load(state, workspace);
 const state = () => Blockly.serialization.workspaces.save(workspace);
+
+// Your own blocks and each lesson's blocks are kept apart.
+const MODE_KEY = 'blockly-asterisk-mode';
+let lessonId = null;
+const storageKey = () => (lessonId ? `${STORAGE_KEY}:${lessonId}` : STORAGE_KEY);
+
+function remember(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    status('This browser is not keeping your work. Use "Save project".');
+  }
+}
 
 function status(message) {
   $('status').textContent = message;
@@ -53,11 +68,7 @@ function refresh() {
     return item;
   }));
 
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state()));
-  } catch {
-    status('This browser is not keeping your work. Use "Save project".');
-  }
+  remember(storageKey(), JSON.stringify(state()));
 }
 
 workspace.addChangeListener((event) => {
@@ -65,15 +76,32 @@ workspace.addChangeListener((event) => {
   if (!event.isUiEvent && !workspace.isDragging()) refresh();
 });
 
-function start() {
+const starterFor = (id) => lessons.find((l) => l.id === id)?.starter ?? example;
+
+// Loads the saved blocks for the current mode, or where that mode begins.
+function restore() {
+  status('');
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) return load(JSON.parse(saved));
+    const saved = localStorage.getItem(storageKey());
+    if (saved) load(JSON.parse(saved));
+    else load(starterFor(lessonId));
   } catch (error) {
     console.error(error);
     status('Your last session could not be restored.');
+    load(starterFor(lessonId));
   }
-  load(example);
+  workspace.clearUndo(); // Undo must not bring in blocks from another mode.
+  // These would replace a lesson's blocks; lessons have "Start over" instead.
+  $('new').hidden = $('example').hidden = Boolean(lessonId);
+}
+
+function switchTo(id) {
+  remember(storageKey(), JSON.stringify(state()));
+  lessonId = id;
+  remember(MODE_KEY, id ?? '');
+  tracer.clear();
+  deployStatus('');
+  restore();
 }
 
 function download(name, contents) {
@@ -196,7 +224,32 @@ $('deploy').onclick = async () => {
   checkLab();
 };
 
+const panel = createLessonPanel({
+  onSelect: switchTo,
+  onStartOver: () => {
+    tracer.clear();
+    load(starterFor(lessonId));
+    workspace.clearUndo();
+  },
+});
+
+function start() {
+  let mode = '';
+  try {
+    mode = localStorage.getItem(MODE_KEY) ?? '';
+  } catch {
+    // Begin with your own blocks.
+  }
+  lessonId = lessons.some((l) => l.id === mode) ? mode : null;
+  restore();
+  panel.show(lessonId);
+}
+
 start();
 checkLab();
-new EventSource('api/trace').onmessage = (message) => tracer.handle(JSON.parse(message.data));
+new EventSource('api/trace').onmessage = (message) => {
+  const event = JSON.parse(message.data);
+  tracer.handle(event);
+  panel.handle(event);
+};
 setInterval(checkLab, 5000);
