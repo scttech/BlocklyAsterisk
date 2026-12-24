@@ -50,4 +50,18 @@ password = $password
 CONF
 done
 
+# Lets the editor reload the dialplan. Port 5038 is not published, so only the
+# lab's own containers can reach it.
+cat > /etc/asterisk/manager.conf <<CONF
+[general]
+enabled = yes
+port = 5038
+bindaddr = 0.0.0.0
+
+[editor]
+secret = $AMI_SECRET
+read =
+write = command
+CONF
+
 exec asterisk -f -vvv -U asterisk -G asterisk

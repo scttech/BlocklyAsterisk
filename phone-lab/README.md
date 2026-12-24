@@ -22,6 +22,8 @@ From this folder:
 docker compose up -d --build
 ```
 
+This also starts the block editor at <http://localhost:5180>. Only this computer can open it.
+
 ## Set up a phone
 
 Add a SIP account with these settings:
@@ -47,14 +49,16 @@ The second phone is `6002` with password `learn-6002`.
 
 ## Change the dialplan
 
-1. Edit [dialplan/extensions.conf](dialplan/extensions.conf).
-2. Apply it:
+The easy way is the [block editor](http://localhost:5180): build, choose **Deploy to lab**, and call.
 
-   ```sh
-   docker compose exec asterisk asterisk -rx "dialplan reload"
-   ```
+To edit by hand instead, change [dialplan/extensions.conf](dialplan/extensions.conf), then apply it:
 
-3. Call again.
+```sh
+docker compose exec asterisk asterisk -rx "dialplan reload"
+```
+
+Deploying from the editor replaces this file. A hand-written one is first copied to
+`extensions.conf.bak`.
 
 ## Watch what happens during a call
 

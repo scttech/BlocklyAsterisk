@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blockly Asterisk</title>
+  <link rel="icon" href="./logo.png">
+</head>
+<body>
+  <header>
+    <img src="./logo.png" alt="" width="40" height="40">
+    <h1>Blockly Asterisk</h1>
+    <span id="status" role="status"></span>
+    <nav>
+      <button id="new">New</button>
+      <button id="example">Load example</button>
+      <button id="open">Open project</button>
+      <button id="save-project">Save project</button>
+      <input id="file" type="file" accept=".json" hidden>
+    </nav>
+  </header>
+  <main>
+    <div id="blockly"></div>
+    <aside>
+      <div class="actions">
+        <h2>extensions.conf</h2>
+        <button id="copy">Copy</button>
+        <button id="save-dialplan">Save file</button>
+        <button id="deploy" class="primary" disabled>Deploy to lab</button>
+      </div>
+      <p id="deploy-status" role="status"></p>
+      <ul id="problems" aria-label="Problems"></ul>
+      <pre id="dialplan"></pre>
+      <details>
+        <summary>How to call it</summary>
+        <ol>
+          <li>Choose <strong>Deploy to lab</strong>.</li>
+          <li>Dial your extension from a lab phone. Phones start in the context <code>lab</code>.</li>
+        </ol>
+        <p>If Deploy is greyed out, start the lab: run
+          <code>docker compose up -d --build</code> in <code>phone-lab</code>.</p>
+      </details>
+    </aside>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

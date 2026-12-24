@@ -1,0 +1,21 @@
+{
+  "name": "blockly-asterisk-editor",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "predev": "node scripts/copy-media.js",
+    "dev": "vite",
+    "prebuild": "node scripts/copy-media.js",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --import ./test/setup.js --test test/*.test.js"
+  },
+  "dependencies": {
+    "blockly": "^13.5.1"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}
