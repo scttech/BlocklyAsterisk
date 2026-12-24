@@ -1,0 +1,36 @@
+name: phone-lab
+
+services:
+  asterisk:
+    build: .
+    environment:
+      LAB_IP: ${LAB_IP:-127.0.0.1}
+      PASSWORD_6001: ${PASSWORD_6001:-learn-6001}
+      PASSWORD_6002: ${PASSWORD_6002:-learn-6002}
+      AMI_SECRET: ${AMI_SECRET:-lab-internal}
+    ports:
+      # Published on LAB_IP only, so the lab is never exposed more widely than you ask.
+      - "${LAB_IP:-127.0.0.1}:5060:5060/udp"
+      - "${LAB_IP:-127.0.0.1}:5060:5060/tcp"
+      - "${LAB_IP:-127.0.0.1}:10000-10019:10000-10019/udp"
+    volumes:
+      - ./dialplan:/etc/asterisk/dialplan:ro
+    healthcheck:
+      test: ["CMD", "asterisk", "-rx", "core show uptime"]
+      interval: 10s
+      start_period: 5s
+    init: true
+
+  editor:
+    build: ../editor
+    environment:
+      DIALPLAN_DIR: /dialplan
+      AMI_SECRET: ${AMI_SECRET:-lab-internal}
+    ports:
+      # This computer only, whatever LAB_IP is: anyone who can open the editor can change the dialplan.
+      - "127.0.0.1:${EDITOR_PORT:-5180}:8080"
+    volumes:
+      - ./dialplan:/dialplan
+    depends_on:
+      - asterisk
+    init: true

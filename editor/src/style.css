@@ -1,0 +1,50 @@
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column;
+  font-family: system-ui, sans-serif; color: #0d1b3e; background: #fff; }
+header { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid #d5dae5; }
+h1 { font-size: 1.2rem; margin: 0; }
+h2 { font-size: 1rem; margin: 0 auto 0 0; }
+nav { display: flex; gap: 6px; flex-wrap: wrap; }
+#status { margin-left: auto; font-size: 0.85rem; color: #46557a; }
+button { font: inherit; font-size: 0.85rem; padding: 5px 10px; border: 1px solid #b7c0d4;
+  border-radius: 6px; background: #fff; color: inherit; cursor: pointer; }
+button:hover { background: #eef2fb; }
+button.primary { background: #1668d6; border-color: #1668d6; color: #fff; }
+#demo-banner { margin: 0; padding: 6px 12px; font-size: 0.85rem; background: #fff6e0; border-bottom: 1px solid #f0b429; }
+main { flex: 1; display: flex; min-height: 0; }
+#blockly { flex: 1; min-width: 0; }
+aside { width: min(400px, 40vw); display: flex; flex-direction: column; min-height: 0;
+  border-left: 1px solid #d5dae5; }
+.actions { display: flex; align-items: center; gap: 6px; padding: 8px 12px; }
+#deploy-status { margin: 0; padding: 0 12px 8px; font-size: 0.85rem; white-space: pre-line; }
+#deploy-status:empty { display: none; }
+#deploy-status.error { color: #a4161a; }
+button:disabled { opacity: 0.5; cursor: default; }
+#trace { padding: 0 12px 8px; max-height: 30%; overflow: auto; flex-shrink: 0; font-size: 0.85rem; }
+#trace p { margin: 4px 0; color: #a4161a; }
+#trace p:empty { display: none; }
+#calls { list-style: none; margin: 4px 0 0; padding: 0; }
+.running > .blocklyPath { stroke: #ffe100; stroke-width: 6px; filter: drop-shadow(0 0 6px #ff9d00); }
+.visited > .blocklyPath { stroke: #ff9d00; stroke-width: 2.5px; }
+select { font: inherit; font-size: 0.85rem; padding: 4px; border: 1px solid #b7c0d4; border-radius: 6px; }
+#lesson { flex: 0 1 auto; max-height: 55%; overflow: auto; padding: 8px 12px; font-size: 0.85rem;
+  background: #f3f6fd; border-bottom: 1px solid #d5dae5; }
+#lesson[hidden] { display: none; }
+#lesson p { margin: 6px 0; }
+#lesson-steps { margin: 6px 0; padding-left: 20px; }
+#lesson details { padding: 0; }
+#lesson summary { cursor: pointer; margin: 6px 0; }
+#lesson-goals { list-style: none; margin: 8px 0; padding: 0; font-weight: 600; }
+#lesson-goals .met { color: #1b7f3a; }
+#lesson-done:empty { display: none; }
+#lesson-done { font-weight: 700; color: #1b7f3a; }
+#problems { list-style: none; margin: 0; padding: 0 12px; max-height: 30%; overflow: auto; flex-shrink: 0; }
+#problems button { width: 100%; text-align: left; margin-bottom: 4px; background: #fff6e0; border-color: #f0b429; }
+pre { flex: 1; margin: 0; padding: 12px; overflow: auto; background: #0d1b3e; color: #e8eefc;
+  font-size: 0.8rem; line-height: 1.5; }
+details { padding: 8px 12px; font-size: 0.85rem; }
+details code { overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  main { flex-direction: column; }
+  aside { width: 100%; height: 40%; border-left: 0; border-top: 1px solid #d5dae5; }
+}
